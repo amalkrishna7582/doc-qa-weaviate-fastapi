@@ -1,0 +1,56 @@
+services:
+  weaviate:
+    image: semitechnologies/weaviate:1.24.6
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      QUERY_DEFAULTS_LIMIT: 25
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: "true"
+      PERSISTENCE_DATA_PATH: "/var/lib/weaviate"
+      ENABLE_MODULES: "none"
+      CLUSTER_HOSTNAME: "node1"
+    volumes:
+      - weaviate_data:/var/lib/weaviate
+
+  app:
+    build: .
+    depends_on:
+      - weaviate
+    env_file:
+      - .env
+    environment:
+      WEAVIATE_URL: ${WEAVIATE_URL:-http://weaviate:8080}
+      WEAVIATE_API_KEY: ${WEAVIATE_API_KEY:-}
+      OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3}
+      FALLBACK_MODEL: ${FALLBACK_MODEL:-sshleifer/tiny-gpt2}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-sentence-transformers/all-MiniLM-L6-v2}
+      CHUNK_SIZE: ${CHUNK_SIZE:-800}
+      CHUNK_OVERLAP: ${CHUNK_OVERLAP:-150}
+      BATCH_SIZE: ${BATCH_SIZE:-32}
+      PORT: ${PORT:-8000}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-20}
+      ALLOW_ORIGINS: ${ALLOW_ORIGINS:-*}
+      CACHE_SIZE: ${CACHE_SIZE:-128}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./:/app
+    command: [ "sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --reload" ]
+
+  # Optional: run Ollama inside Docker. For local installs, comment out.
+  # ollama:
+  #   image: ollama/ollama:0.3.10
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama_data:/root/.ollama
+  #   restart: unless-stopped
+
+volumes:
+  weaviate_data:
+  # ollama_data:
+
+

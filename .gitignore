@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environments
+ragas-env/
+venv/
+.env
+
+# Vector DB / Weaviate
+.weaviate/
+data/weaviate/
+
+# Uploaded files
+data/uploads/*.pdf
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
